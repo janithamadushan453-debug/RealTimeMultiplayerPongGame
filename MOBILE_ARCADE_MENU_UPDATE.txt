@@ -1,0 +1,41 @@
+PONG ARENA - MOBILE-INSPIRED NEON MAIN MENU
+===========================================
+
+WHAT CHANGED
+- Rebuilt the Main Menu to follow the uploaded portrait arcade-game reference.
+- Added a compact top status bar and PONG ARENA masthead.
+- Added a large PLAY NOW feature card with a drawn neon Pong court.
+- Replaced the previous 2-column large menu with stacked neon game-mode cards.
+- Grouped Settings, Player Profile, Local Leaderboard, Shared Online Leaderboard,
+  Match History and Achievements into a compact two-column utility grid.
+- Added a fixed bottom navigation bar: Home, Play, Rank, Profile and Settings.
+- Added a vertical scroll area so the portrait-style layout works on smaller windows.
+- Kept all existing menu actions and game/network destinations.
+
+RUN IN VS CODE (WINDOWS POWERSHELL)
+1. Extract this ZIP.
+2. Open the RealTimePongGame folder in VS Code.
+3. Open Terminal > New Terminal.
+4. Compile:
+
+   Remove-Item -Recurse -Force out -ErrorAction SilentlyContinue
+   New-Item -ItemType Directory out | Out-Null
+   javac -encoding UTF-8 -d out (Get-ChildItem -Recurse src -Filter *.java | ForEach-Object { $_.FullName })
+
+5. Run:
+
+   java -cp out client.GameModeWindow
+
+MENU ACTIONS
+- PLAY NOW: Single-player game.
+- LOCAL MULTIPLAYER: Existing two-player LAN room flow.
+- ARCADE TOURNAMENT: Existing best-of-three tournament.
+- 4-PLAYER ONLINE CUP: Existing online knockout tournament.
+- 10-MISSION CAMPAIGN: Existing ten-level campaign.
+- Utility cards open the existing settings, profile, rankings, history and achievements.
+- Bottom navigation shortcuts are active; Home returns to the top of the menu.
+
+No game rules, save formats, tournament protocol or server ports were changed.
+  
+
+  Ip address - 10.220.160.112

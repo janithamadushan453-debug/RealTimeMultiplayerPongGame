@@ -1,0 +1,73 @@
+Compile your project
+Copy and run these commands in PowerShell:
+
+Remove-Item -Recurse -Force out -ErrorAction SilentlyContinue
+New-Item -ItemType Directory out | Out-Null
+javac -encoding UTF-8 -d out (Get-ChildItem -Recurse src -Filter *.java | ForEach-Object { $_.FullName })
+
+------------------------------------------------------------------------------------------------------
+Run multiplayer on the same comput
+To test two-player multiplayer, you need three terminal windows.
+Terminal 1 – Start the server
+java -cp out server.GameServer
+
+
+Keep this terminal open.
+
+Terminal 2 – Start Player 1
+java -cp out client.GameModeWindow
+
+
+Select LOCAL MULTIPLAYER → Create Room → enter PONG123 → enter localhost.
+
+Terminal 3 – Start Player 2
+java -cp out client.GameModeWindow
+
+
+Select LOCAL MULTIPLAYER → Join Room → enter PONG123 → enter localhost.
+
+When both players connect, press READY / START GAME in both lobby windows.
+
+The match will start when both players are ready.
+
+-------------------------------------------------------------------------------------------------------
+
+Run multiplayer using two computers
+Both computers should be connected to the same private Wi-Fi or LAN.
+
+Computer 1 – Host
+
+Start the server:
+java -cp out server.GameServer
+
+
+Find the host computer's IPv4 address:
+ipconfig
+
+
+Look under your active Wi-Fi or Ethernet adapter.
+
+For example, suppose the address is:
+192.168.1.10
+
+
+Open another terminal on Computer 1 and launch:
+java -cp out client.GameModeWindow
+
+
+Select LOCAL MULTIPLAYER → Create Room → PONG123 → enter localhost.
+
+Computer 2 – Player 2
+
+Run:
+java -cp out client.GameModeWindow
+
+
+Select LOCAL MULTIPLAYER → Join Room → PONG123 → enter the host IP address, for example:
+192.168.1.10
+
+
+Both players should press READY / START GAME.
+
+
+  Ip address - 10.220.160.112

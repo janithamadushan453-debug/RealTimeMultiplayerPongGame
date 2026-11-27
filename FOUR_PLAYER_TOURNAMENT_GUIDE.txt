@@ -1,0 +1,82 @@
+REAL-TIME MULTIPLAYER 2D PONG GAME
+FOUR-PLAYER ONLINE TOURNAMENT UPGRADE
+
+WHAT WAS ADDED
+1. Four-player tournament lobby. Four different player names connect to one TournamentServer.
+2. Single-elimination bracket: Semifinal 1 (P1 vs P2), Semifinal 2 (P3 vs P4), then the Grand Final.
+3. All four participants can watch each match. Only the two players assigned to LEFT and RIGHT can control paddles in that match.
+4. The server controls the ball, paddles, score, match winner and tournament champion. Clients send paddle movement only.
+5. The shared online leaderboard is stored by the host server in data/online-leaderboard.csv. All connected clients query the same server-side leaderboard.
+6. A separate leaderboard service runs on TCP port 5002, so players can view rankings from the main menu without joining a tournament.
+7. Existing two-player multiplayer remains on port 5000. The new four-player tournament uses port 5001, and leaderboard queries use port 5002.
+
+IMPORTANT TOURNAMENT RULES
+- Exactly four players are required for a tournament.
+- Player names must be unique in the current tournament and contain up to 18 letters, numbers, spaces, underscores or hyphens.
+- Join order determines the bracket: first two connections are Semifinal 1; next two are Semifinal 2.
+- Each match is first to 5 points, with a 90-second match time limit. If time expires, the server compares the score, then successful paddle returns; if still tied, the server uses a final server-side tiebreak.
+- Controls when you are LEFT: W / S. Controls when you are RIGHT: Up / Down. Spectators can watch but cannot move either paddle.
+- One four-player tournament runs per server start. After it finishes, the server stays running so players can view the shared leaderboard. Stop it with Ctrl+C before starting another tournament.
+- If a player disconnects before the tournament ends, the active tournament is stopped. Keep all four clients connected until the champion is announced.
+
+BUILD THE PROJECT (VS CODE / POWERSHELL)
+1. Extract the ZIP file.
+2. Open the RealTimePongGame folder in VS Code.
+3. Open Terminal > New Terminal.
+4. Run these commands from the project folder:
+
+   Remove-Item -Recurse -Force out -ErrorAction SilentlyContinue
+   New-Item -ItemType Directory out | Out-Null
+   javac -encoding UTF-8 -d out (Get-ChildItem -Recurse src -Filter *.java | ForEach-Object { $_.FullName })
+
+If javac prints no errors, compilation succeeded.
+
+START THE TOURNAMENT SERVER (HOST COMPUTER)
+Open a separate PowerShell terminal in the project folder and run:
+
+   java -cp out server.TournamentServer
+
+Keep this terminal open while players connect and play. The server listens on TCP ports 5001 and 5002.
+
+ALLOW THE TWO PORTS ON A PRIVATE WINDOWS NETWORK
+If Windows Firewall blocks connections, open PowerShell as Administrator on the host computer and run:
+
+   New-NetFirewallRule -DisplayName "Pong Tournament TCP 5001" -Direction Inbound -Protocol TCP -LocalPort 5001 -Action Allow -Profile Private
+   New-NetFirewallRule -DisplayName "Pong Shared Leaderboard TCP 5002" -Direction Inbound -Protocol TCP -LocalPort 5002 -Action Allow -Profile Private
+
+These rules are for the Private profile only. Do not enable them for Public networks or configure router port forwarding for this LAN setup.
+
+CONNECT THE FOUR PLAYERS
+1. On the host computer, open another terminal and run:
+
+   java -cp out client.GameModeWindow
+
+2. On each other computer, extract the same project, compile it, and run the same GameModeWindow command.
+3. Select 4-PLAYER ONLINE TOURNAMENT.
+4. On the host computer, enter localhost as the server address. On other computers, enter the host computer's private IPv4 address.
+5. To find the host IPv4 address, run ipconfig on the host and read the IPv4 Address under the active Wi-Fi or Ethernet adapter.
+6. Each player enters a unique name and connects.
+7. When all four players appear in the lobby, all four press READY FOR TOURNAMENT.
+
+CHECK CONNECTION FROM A CLIENT COMPUTER
+Replace <HOST-IP> with the host computer's private IPv4 address:
+
+   Test-NetConnection <HOST-IP> -Port 5001
+   Test-NetConnection <HOST-IP> -Port 5002
+
+TcpTestSucceeded should be True for both ports.
+
+VIEW THE SHARED ONLINE LEADERBOARD
+- From the main menu select SHARED ONLINE LEADERBOARD and enter the tournament server address.
+- During the tournament, the game window also has a Shared Online Leaderboard button.
+- The server saves rankings to data/online-leaderboard.csv in the host project's folder. Keep this file and folder to preserve the rankings between server restarts.
+- The old LEADERBOARD button is still the local leaderboard stored on each computer. Use SHARED ONLINE LEADERBOARD for the common server-side rankings.
+
+RUN THE MAIN MENU
+   java -cp out client.GameModeWindow
+
+RUN THE EXISTING TWO-PLAYER SERVER (UNCHANGED)
+   java -cp out server.GameServer
+
+NETWORK SCOPE / CURRENT LIMITATION
+The leaderboard is shared between every player who connects to this same host server. This build is ready for a private LAN or a reachable server address. It is not yet deployed to a public cloud server, so players on unrelated networks cannot reach it unless the project is deployed to a properly hosted server later. Do not expose a home computer using public port-forwarding for this project.
